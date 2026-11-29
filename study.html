@@ -1,1055 +1,870 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2f6df6">
-  <title>桂花自习座位表</title>
-  <!-- 引入 html2canvas 用于导出图片 -->
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <style>
-    :root {
-      --bg: #f5f6f8;
-      --card: #fff;
-      --line: #e4e7eb;
-      --txt: #23272e;
-      --muted: #8b939c;
-      --blue: #2f6df6;
-      --frame: #3f4750;
-      /* 桌子外框 */
-      --seat-line: #98a3ae;
-      /* 单人座位边框 */
-      --green: #3aa55c;
-      --amber: #e0a022;
-      --red: #d9534f;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6df6">
+<title>桂花自习座位表 · 11.29</title>
+<!-- 引入 html2canvas 用于导出图片 -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root{
+  --bg:#f5f6f8;
+  --card:#fff;
+  --line:#e4e7eb;
+  --txt:#23272e;
+  --muted:#8b939c;
+  --blue:#2f6df6;
+  --frame:#3f4750;        /* 桌子外框 */
+  --seat-line:#98a3ae;    /* 单人座位边框 */
+  --green:#3aa55c;
+  --amber:#e0a022;
+  --red:#d9534f;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  padding-bottom:40px;
+}
 
-    * {
-      box-sizing: border-box;
-    }
+/* ============ 顶部栏 ============ */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:var(--card);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 1px 8px rgba(16,24,40,.06);
+  padding-top:env(safe-area-inset-top);
+}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:10px 14px 8px;
+}
+.title{font-size:16px;font-weight:700;line-height:1.25;letter-spacing:.5px;}
+.title small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px;letter-spacing:.5px;}
+.tools{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+select{
+  appearance:none;-webkit-appearance:none;
+  font-family:inherit;font-size:13px;font-weight:600;color:var(--blue);
+  padding:7px 26px 7px 12px;
+  border:1px solid #cfdcff;
+  background-color:#f2f6ff;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%232f6df6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 9px center;
+  border-radius:9px;
+  cursor:pointer;
+  outline:none;
+}
+.btn{
+  font-family:inherit;font-size:12px;padding:7px 10px;border-radius:9px;
+  border:1px solid var(--line);background:#fff;color:var(--muted);
+  cursor:pointer;white-space:nowrap;
+  transition:background 0.15s,color 0.15s;
+}
+.btn:active{background:#f2f4f7;}
+.btn:disabled{opacity:0.6;cursor:not-allowed;}
+.btn.export{color:var(--blue);border-color:#cfdcff;background:#f2f6ff;}
+.btn.export:active{background:#e4eeff;}
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-    }
+.tabs{display:flex;gap:6px;padding:0 14px 10px;}
+.tab{
+  flex:1;min-width:0;
+  font-family:inherit;
+  padding:8px 4px;font-size:13px;font-weight:500;
+  color:#5a626b;background:#f3f5f8;
+  border:1px solid #e6e9ee;border-radius:9px;
+  cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.tab.active{
+  background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;
+  box-shadow:0 2px 8px rgba(47,109,246,.28);
+}
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--txt);
-      -webkit-text-size-adjust: 100%;
-      -webkit-tap-highlight-color: transparent;
-      padding-bottom: 40px;
-    }
+/* ============ 面板 ============ */
+.panel{display:none;background:var(--bg);}
+.panel.active{display:block;}
 
-    /* ============ 顶部栏 ============ */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: var(--card);
-      border-bottom: 1px solid var(--line);
-      box-shadow: 0 1px 8px rgba(16, 24, 40, .06);
-      padding-top: env(safe-area-inset-top);
-    }
+.stats{
+  display:flex;flex-wrap:wrap;gap:14px;
+  padding:10px 14px 4px;font-size:12px;color:#5a626b;
+}
+.stats b{font-size:13px;}
+.stats .g b{color:var(--green);}
+.stats .y b{color:var(--amber);}
+.stats .r b{color:var(--red);}
 
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px 8px;
-    }
+.sheet-scroll{
+  overflow-x:auto;overflow-y:hidden;
+  padding:8px 4px 24px; /* 两侧边距极小，充分利用屏幕 */
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  position: relative;
+}
 
-    .title {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.25;
-      letter-spacing: .5px;
-    }
+/* 核心修改：取消 min-width 的 JS 限制，完全依赖 CSS 的 1fr 自动拉伸 */
+.grid{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(var(--cols),minmax(70px,1fr));
+  gap:5px;
+  width: 100%;
+}
 
-    .title small {
-      display: block;
-      font-size: 11px;
-      font-weight: 400;
-      color: var(--muted);
-      margin-top: 2px;
-      letter-spacing: .5px;
-    }
+/* ============ 单元格 ============ */
+.cell{
+  position:relative;
+  min-height:48px; /* 保证高度，防止圆桌上下挤压 */
+  font-size:12px;
+  line-height:1.2;
+}
+.cell.empty{visibility:hidden;}
+.cell.door{
+  background:#eef1f5;color:#6b737a;font-size:16px;font-weight:700;
+  min-height:36px;border-radius:6px;
+  border:1px dashed #c3cbd4;
+  display:flex;align-items:center;justify-content:center;
+  align-self:center;letter-spacing:2px;
+}
+.cell.label{
+  font-size:15px;font-weight:700;color:#7a838c;letter-spacing:2px;min-height:30px;
+  display:flex;align-items:center;justify-content:center;
+  grid-column: 1 / -1;
+  white-space: nowrap;
+}
 
-    .tools {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+/* ---- 单人座位（名字框） ---- */
+.seat, .empty-box{
+  position:absolute;inset:2px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  border-radius:5px;
+  overflow:hidden;
+  z-index:1;
+}
+.seat{
+  background:#fff;
+  border:1px solid var(--seat-line);
+  cursor:pointer;
+  -webkit-user-select:none;user-select:none;
+  transition:background .12s,transform .08s;
+}
+.seat .nm{
+  font-size:12.5px;font-weight:600;color:#2b3138;
+  letter-spacing:.2px;white-space:nowrap;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  padding:0 3px;
+}
+.seat .meta{
+  font-size:9.5px;color:#8b939c;margin-top:1px;white-space:nowrap;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  padding:0 3px;
+}
+.seat:active{transform:scale(.95);background:#eef2f7;}
 
-    select {
-      appearance: none;
-      -webkit-appearance: none;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--blue);
-      padding: 7px 26px 7px 12px;
-      border: 1px solid #cfdcff;
-      background-color: #f2f6ff;
-      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%232f6df6'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 9px center;
-      border-radius: 9px;
-      cursor: pointer;
-      outline: none;
-    }
+@media (hover:hover){
+  .seat:hover{background:#f7f9fb;}
+}
 
-    .btn {
-      font-family: inherit;
-      font-size: 12px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--muted);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s, color 0.15s;
-    }
+.empty-box {
+  background:#fff;
+  border:1px solid #d0d5db;
+  pointer-events:none;
+}
+.seat.round-seat, .empty-box.round-seat {
+  inset: auto;
+}
 
-    .btn:active {
-      background: #f2f4f7;
-    }
+/* ---- 长桌外框 ---- */
+.desk-frame{
+  position:absolute;
+  border:2.5px solid var(--frame);
+  border-radius:8px;
+  pointer-events:none;
+  z-index:2;
+  box-shadow:0 0 0 1px rgba(255,255,255,.9) inset;
+}
 
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+/* ---- 圆桌外框 ---- */
+.round-table-frame{
+  position:absolute;
+  border:2.5px solid var(--frame);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:0;
+  box-shadow:0 0 0 1px rgba(255,255,255,.9) inset;
+}
 
-    .btn.export {
-      color: var(--blue);
-      border-color: #cfdcff;
-      background: #f2f6ff;
-    }
+/* ---- 状态颜色 ---- */
+.seat[data-status="present"]{background:#e2f7ea;border-color:#5cb87e;}
+.seat[data-status="present"] .meta{color:#3d9a5f;}
+.seat[data-status="present"]::after{
+  content:"✓";position:absolute;top:1px;right:4px;
+  font-size:9px;font-weight:700;color:#2f9e5a;
+}
+.seat[data-status="leave"]{background:#fdf3da;border-color:#e6bd63;}
+.seat[data-status="leave"] .meta{color:#b5821a;}
+.seat[data-status="leave"]::after{
+  content:"假";position:absolute;top:1px;right:3px;
+  font-size:9px;font-weight:700;color:#b5821a;
+}
+.seat[data-status="stop"]{background:#fde6e5;border-color:#e09090;}
+.seat[data-status="stop"] .meta{color:#c25a5a;}
+.seat[data-status="stop"]::after{
+  content:"停";position:absolute;top:1px;right:3px;
+  font-size:9px;font-weight:700;color:#c25a5a;
+}
 
-    .btn.export:active {
-      background: #e4eeff;
-    }
+body[data-mode="present"] .seat[data-status="leave"],
+body[data-mode="present"] .seat[data-status="stop"]{
+  opacity:.3;
+  filter:grayscale(1);
+  pointer-events:none;
+  cursor:default;
+}
 
-    .tabs {
-      display: flex;
-      gap: 6px;
-      padding: 0 14px 10px;
-    }
+/* ============ 电脑端放大 ============ */
+@media (min-width: 900px){
+  .grid{grid-template-columns:repeat(var(--cols),minmax(88px,1fr));gap:6px;}
+  .cell{min-height:54px;}
+  .seat .nm{font-size:13.5px;}
+  .seat .meta{font-size:10.5px;}
+  .title{font-size:17px;}
+  .tab{font-size:14px;padding:9px 6px;}
+  .desk-frame{border-width:3px;border-radius:9px;}
+  .round-table-frame{border-width:3px;}
+  .cell.door{font-size:17px;}
+  .cell.label{font-size:16px;}
+}
 
-    .tab {
-      flex: 1;
-      min-width: 0;
-      font-family: inherit;
-      padding: 8px 4px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #5a626b;
-      background: #f3f5f8;
-      border: 1px solid #e6e9ee;
-      border-radius: 9px;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: background .15s, color .15s, border-color .15s;
-    }
-
-    .tab.active {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: #fff;
-      font-weight: 600;
-      box-shadow: 0 2px 8px rgba(47, 109, 246, .28);
-    }
-
-    /* ============ 面板 ============ */
-    .panel {
-      display: none;
-      background: var(--bg);
-    }
-
-    /* 给面板一个底色，方便截图 */
-    .panel.active {
-      display: block;
-    }
-
-    .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      padding: 10px 14px 4px;
-      font-size: 12px;
-      color: #5a626b;
-    }
-
-    .stats b {
-      font-size: 13px;
-    }
-
-    .stats .g b {
-      color: var(--green);
-    }
-
-    .stats .y b {
-      color: var(--amber);
-    }
-
-    .stats .r b {
-      color: var(--red);
-    }
-
-    .sheet-scroll {
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 8px 14px 24px;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-x: contain;
-    }
-
-    .grid {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(var(--cols), minmax(74px, 1fr));
-      gap: 5px;
-    }
-
-    /* ============ 单元格 ============ */
-    .cell {
-      position: relative;
-      min-height: 48px;
-      font-size: 12px;
-      line-height: 1.2;
-    }
-
-    .cell.empty {
-      visibility: hidden;
-    }
-
-    .cell.door {
-      background: #eef1f5;
-      color: #6b737a;
-      font-size: 16px;
-      font-weight: 700;
-      min-height: 36px;
-      border-radius: 6px;
-      border: 1px dashed #c3cbd4;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      align-self: center;
-      letter-spacing: 2px;
-    }
-
-    .cell.label {
-      font-size: 15px;
-      font-weight: 700;
-      color: #7a838c;
-      letter-spacing: 2px;
-      min-height: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      grid-column: 1 / -1;
-      /* 横跨整行 */
-      white-space: nowrap;
-      /* 不换行 */
-    }
-
-    /* ---- 单人座位（名字框） ---- */
-    .seat,
-    .empty-box {
-      position: absolute;
-      inset: 2px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      border-radius: 5px;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    .seat {
-      background: #fff;
-      border: 1px solid var(--seat-line);
-      cursor: pointer;
-      -webkit-user-select: none;
-      user-select: none;
-      transition: background .12s, transform .08s;
-    }
-
-    .seat .nm {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #2b3138;
-      letter-spacing: .2px;
-      white-space: nowrap;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 0 3px;
-    }
-
-    .seat .meta {
-      font-size: 9.5px;
-      color: #8b939c;
-      margin-top: 1px;
-      white-space: nowrap;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 0 3px;
-    }
-
-    .seat:active {
-      transform: scale(.95);
-      background: #eef2f7;
-    }
-
-    @media (hover:hover) {
-      .seat:hover {
-        background: #f7f9fb;
-      }
-    }
-
-    /* 纯空白框 */
-    .empty-box {
-      background: #fff;
-      border: 1px solid #d0d5db;
-      pointer-events: none;
-    }
-
-    /* 圆形区域的名字框重置 inset */
-    .seat.round-seat,
-    .empty-box.round-seat {
-      inset: auto;
-    }
-
-    /* ---- 长桌外框 ---- */
-    .desk-frame {
-      position: absolute;
-      border: 2.5px solid var(--frame);
-      border-radius: 8px;
-      pointer-events: none;
-      z-index: 2;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, .9) inset;
-    }
-
-    /* ---- 圆桌外框 ---- */
-    .round-table-frame {
-      position: absolute;
-      border: 2.5px solid var(--frame);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 0;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, .9) inset;
-    }
-
-    /* ---- 状态颜色 ---- */
-    .seat[data-status="present"] {
-      background: #e2f7ea;
-      border-color: #5cb87e;
-    }
-
-    .seat[data-status="present"] .meta {
-      color: #3d9a5f;
-    }
-
-    .seat[data-status="present"]::after {
-      content: "✓";
-      position: absolute;
-      top: 1px;
-      right: 4px;
-      font-size: 9px;
-      font-weight: 700;
-      color: #2f9e5a;
-    }
-
-    .seat[data-status="leave"] {
-      background: #fdf3da;
-      border-color: #e6bd63;
-    }
-
-    .seat[data-status="leave"] .meta {
-      color: #b5821a;
-    }
-
-    .seat[data-status="leave"]::after {
-      content: "假";
-      position: absolute;
-      top: 1px;
-      right: 3px;
-      font-size: 9px;
-      font-weight: 700;
-      color: #b5821a;
-    }
-
-    .seat[data-status="stop"] {
-      background: #fde6e5;
-      border-color: #e09090;
-    }
-
-    .seat[data-status="stop"] .meta {
-      color: #c25a5a;
-    }
-
-    .seat[data-status="stop"]::after {
-      content: "停";
-      position: absolute;
-      top: 1px;
-      right: 3px;
-      font-size: 9px;
-      font-weight: 700;
-      color: #c25a5a;
-    }
-
-    body[data-mode="present"] .seat[data-status="leave"],
-    body[data-mode="present"] .seat[data-status="stop"] {
-      opacity: .3;
-      filter: grayscale(1);
-      pointer-events: none;
-      cursor: default;
-    }
-
-    /* ============ 电脑端放大 ============ */
-    @media (min-width:900px) {
-      .grid {
-        grid-template-columns: repeat(var(--cols), minmax(88px, 1fr));
-        gap: 6px;
-      }
-
-      .cell {
-        min-height: 54px;
-      }
-
-      .seat .nm {
-        font-size: 13.5px;
-      }
-
-      .seat .meta {
-        font-size: 10.5px;
-      }
-
-      .title {
-        font-size: 17px;
-      }
-
-      .tab {
-        font-size: 14px;
-        padding: 9px 6px;
-      }
-
-      .desk-frame {
-        border-width: 3px;
-        border-radius: 9px;
-      }
-
-      .round-table-frame {
-        border-width: 3px;
-      }
-
-      .cell.door {
-        font-size: 17px;
-      }
-
-      .cell.label {
-        font-size: 16px;
-      }
-    }
-  </style>
+/* ============ 手机端（紧凑宽度，保留高度，防止挤压） ============ */
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(var(--cols), minmax(36px, 1fr));
+    gap: 2px;
+  }
+  .cell { min-height: 46px; } /* 确保高度足够，圆桌不会上下重叠 */
+  .seat .nm { font-size: 10px; padding: 0 1px; }
+  .seat .meta { font-size: 7.5px; padding: 0 1px; }
+  .cell.door { font-size: 12px; min-height: 28px; }
+  .cell.label { font-size: 12px; min-height: 24px; }
+  .seat[data-status="present"]::after, 
+  .seat[data-status="leave"]::after, 
+  .seat[data-status="stop"]::after {
+    font-size: 7px; top: 0; right: 2px;
+  }
+}
+</style>
 </head>
-
 <body data-mode="present">
 
-  <div class="topbar">
-    <header>
-      <div class="title">桂花自习座位表<small> 点名单</small></div>
-      <div class="tools">
-        <select id="modeSelect" aria-label="选择功能">
-          <option value="present">点名</option>
-          <option value="leave">请假</option>
-          <option value="stop">停宿</option>
-        </select>
-        <button class="btn" id="resetBtn">重置</button>
-        <button class="btn export" id="exportBtn">导出PNG</button>
-      </div>
-    </header>
-    <nav class="tabs" id="tabs"></nav>
-  </div>
+<div class="topbar">
+  <header>
+    <div class="title">桂花自习座位表<small>11月29日 · 点名单</small></div>
+    <div class="tools">
+      <select id="modeSelect" aria-label="选择功能">
+        <option value="present">点名</option>
+        <option value="leave">请假</option>
+        <option value="stop">停宿</option>
+      </select>
+      <button class="btn" id="resetBtn">重置</button>
+      <button class="btn export" id="exportBtn">导出PNG</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+</div>
 
-  <main id="main"></main>
+<main id="main"></main>
 
-  <script>
-    /* ==================== 数据 ==================== */
-    const SHEETS = [
+<script>
+/* ==================== 数据 ==================== */
+const SHEETS = [
+  {
+    key: 'door',
+    title: '一楼靠门口',
+    cols: 11,
+    desks: [
+      { r: 1, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 4, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 7, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 10, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 13, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 16, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 19, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] }
+    ],
+    rows: [
+      ['@','','','','','','','','','','@'],
+      ['','','李辰希 2班 男生204','','','邵旻祥 2班 男生204','','','','','周承臻 6班 男生304'],
+      ['','汪明圣 2班 男生204','','','陈钜淋 2班 男生204','','王文江 3班 男生204','','','吕咏泽 6班 男生304',''],
+      [],
+      ['','','司徒昕 2班 男生203','','','冯子健 3班 男生205','','','','','张恒嘉 6班 男生304'],
+      ['','李嘉齐 2班 男生203','','','熊望钧 3班 男生205','','蔡宇奥 3班 男生205','','','',''],
+      [],
+      ['','','蓝裕博 2班 男生203','','','王珞嘉 3班 男生205','','徐一戈 4班 男生206','','','刘政霖 6班 男生304'],
+      ['','周斌轩 2班 男生203','','','林润锴 3班 男生205','','张文泽 4班 男生206','','','张栢霖 6班 男生304',''],
+      [],
+      ['','','陈梓逸 2班 男生203','','','林子猷 4班 男生206','','','','','刘建辰 6班 男生303'],
+      ['','','','','李金泽 4班 男生206','','','','','林彦润 6班 男生303',''],
+      [],
+      ['','','郭梓睿 1班 男生202','','','赵田 4班 男生207','','陈焕琛 4班 男生207','','','许峻熙 6班 男生303'],
+      ['','姚瑞博 1班 男生202','','','彭臻 4班 男生207','','王旭涵 4班 男生207','','','梁峻豪 6班 男生303',''],
+      [],
+      ['','','卞浚熙 1班 男生202','','','张启正 6班 男生301','','张博文 5班 男生301','','','郑明杰 6班 男生303'],
+      ['','吴思远 1班 男生202','','','朱劲燊 4班 男生301','','郭悦棶 5班 男生301','','','叶知衡 6班 男生303',''],
+      [],
+      ['','','','','','周睿昊 5班 男生302','','','','',''],
+      ['','谢信行 1班 男生202','','','吴泽霖 5班 男生302','','梁跃昊 5班 男生302','','','陈弘皓 5班 男生302',''],
+      [],
+      ['','','','','{label:一楼 靠近校门}','','','','','','']
+    ]
+  },
+  {
+    key: 'field',
+    title: '一楼靠运动场',
+    cols: 14,
+    desks: [
+      { r: 1, cg: [{c:1, w:4}, {c:6, w:4}, {c:11, w:2}] },
+      { r: 4, cg: [{c:1, w:4}, {c:6, w:4}, {c:11, w:2}] },
+      { r: 7, cg: [{c:1, w:4}, {c:6, w:4}, {c:11, w:2}] },
+      { r: 10, cg: [{c:1, w:4}, {c:6, w:4}, {c:11, w:2}] },
+      { r: 13, cg: [{c:1, w:4}, {c:6, w:4}, {c:11, w:2}] },
+      { r: 16, cg: [{c:1, w:4}, {c:6, w:4}, {c:11, w:2}] },
+      { r: 19, cg: [{c:1, w:4}, {c:6, w:4}, {c:11, w:2}] },
+      { r: 22, cg: [{c:1, w:4}, {c:6, w:4}, {c:11, w:2}] }
+    ],
+    rows: [
+      ['@','','','','','','','','','','','','',''],
+      ['','','黎雅月 2班 女生207','','杨芷涵 2班 女生207','','','崇峻 8班 男生308','','刘充尉 8班 男生307','','','甘彦斌 8班 男生307',''],
+      ['','李雨桐 2班 女生207','','刘悠然 2班 女生207','','','盛嘉浩 8班 男生308','','黄栩浚 8班 男生307','','','齐骏昊 8班 男生307','',''],
+      [],
+      ['','','禤雨诗 2班 女生206','','李琇娴 2班 女生207','','','','','陈博恩 8班 男生308','','','李至 8班 男生306',''],
+      ['','谢欣妍 2班 女生206','','黄汉榕 2班 女生206','','','张怀瑾 8班 男生308','','程曦羽 8班 男生308','','','高维骏 8班 男生306','',''],
+      [],
+      ['','','宋佳玲 2班 女生205','','陈潞嘉 2班 女生206','','','','','','','','陈晓阳 8班 男生306',''],
+      ['','谢子悦 2班 女生205','','曾翔 2班 女生205','','','李凯宇 9班 男生309','','','','','吴曈 8班 男生306','',''],
+      [],
+      ['','','谢益佳 2班 女生205','','何楚然 1班 女生204','','','邓楚杰 9班 男生310','','凌建宇 9班 男生309','','','李宗卫 7班 男生306',''],
+      ['','韩婧宜 2班 女生205','','周嘉颖 1班 女生204','','','谭祎航 9班 男生310','','','','','余正元 7班 男生306','',''],
+      [],
+      ['','','','','黄瑞霖 1班 女生204','','','薛明晋 9班 男生310','','何继亮 9班 男生310','','','',''],
+      ['','黄筱筱 1班 女生203','','夏子仪 1班 女生203','','','魏子越 9班 男生310','','张浩鹏 9班 男生310','','','康子晨 7班 男生305','',''],
+      [],
+      ['','','范思瑶 1班 女生202','','','','','吴旭涛 10班 男生311','','李沛霖 10班 男生311','','黄泓睿 7班 男生305','',''],
+      ['','林希桐 1班 女生202','','汪海伦 1班 女生202','','','唐楚峰 2班 男生311','','赖清扬 10班 男生311','','','陈颢阳 7班 男生305','',''],
+      [],
+      ['','','','','冯裕熙 10班 男生312','','','徐琨达 10班 男生312','','崔子周 10班 男生311','','','魏有新 7班 男生305',''],
+      ['','','','梁之晓 6班 男生312','','','叶语宸 10班 男生312','','陈致元 10班 男生311','','','伍轩逸 7班 男生305','',''],
+      ['','','','','','','','','','','','','','@'],
+      ['','','','','','','','李治臻 10班 男生312','','','','','',''],
+      ['','','','','','','何昱澍 10班 男生312','','','','','','',''],
+      ['@','','','','','','','','','','','','@',''],
+      ['','','','','','','','{label:一楼 靠近运动场}','','','','','','']
+    ]
+  },
+  {
+    key: 'floor2',
+    title: '二楼',
+    cols: 11,
+    desks: [
+      { r: 1, cg: [{c:1, w:2}, {c:4, w:2}, {c:9, w:2}] },
+      { r: 4, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 7, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 10, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 13, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 16, cg: [{c:1, w:2}, {c:4, w:4}, {c:9, w:2}] },
+      { r: 19, cg: [{c:4, w:4}, {c:9, w:2}] },
+      { r: 22, cg: [{c:4, w:4}, {c:9, w:2}] }
+    ],
+    roundDesks: [
       {
-        key: 'door',
-        title: '一楼靠门口',
-        cols: 11,
-        desks: [
-          {r: 1, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 4, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 7, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 10, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 13, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 16, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 19, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]}
-        ],
-        rows: [
-          ['@', '', '', '', '', '', '', '', '', '', '@'],
-          ['', '', '李辰希 2班 男生204', '', '', '邵旻祥 2班 男生204', '', '', '', '', '周承臻 6班 男生304'],
-          ['', '汪明圣 2班 男生204', '', '', '陈钜淋 2班 男生204', '', '王文江 3班 男生204', '', '', '吕咏泽 6班 男生304', ''],
-          [],
-          ['', '', '司徒昕 2班 男生203', '', '', '冯子健 3班 男生205', '', '', '', '', '张恒嘉 6班 男生304'],
-          ['', '李嘉齐 2班 男生203', '', '', '熊望钧 3班 男生205', '', '蔡宇奥 3班 男生205', '', '', '', ''],
-          [],
-          ['', '', '蓝裕博 2班 男生203', '', '', '王珞嘉 3班 男生205', '', '徐一戈 4班 男生206', '', '', '刘政霖 6班 男生304'],
-          ['', '周斌轩 2班 男生203', '', '', '林润锴 3班 男生205', '', '张文泽 4班 男生206', '', '', '张栢霖 6班 男生304', ''],
-          [],
-          ['', '', '陈梓逸 2班 男生203', '', '', '林子猷 4班 男生206', '', '', '', '', '刘建辰 6班 男生303'],
-          ['', '', '', '', '李金泽 4班 男生206', '', '', '', '', '林彦润 6班 男生303', ''],
-          [],
-          ['', '', '郭梓睿 1班 男生202', '', '', '赵田 4班 男生207', '', '陈焕琛 4班 男生207', '', '', '许峻熙 6班 男生303'],
-          ['', '姚瑞博 1班 男生202', '', '', '彭臻 4班 男生207', '', '王旭涵 4班 男生207', '', '', '梁峻豪 6班 男生303', ''],
-          [],
-          ['', '', '卞浚熙 1班 男生202', '', '', '张启正 6班 男生301', '', '张博文 5班 男生301', '', '', '郑明杰 6班 男生303'],
-          ['', '吴思远 1班 男生202', '', '', '朱劲燊 4班 男生301', '', '郭悦棶 5班 男生301', '', '', '叶知衡 6班 男生303', ''],
-          [],
-          ['', '', '', '', '', '周睿昊 5班 男生302', '', '', '', '', ''],
-          ['', '谢信行 1班 男生202', '', '', '吴泽霖 5班 男生302', '', '梁跃昊 5班 男生302', '', '', '陈弘皓 5班 男生302', ''],
-          [],
-          ['', '', '', '', '{label:一楼 靠近校门}', '', '', '', '', '', '']
+        cx: 4.5, cy: 26, r: 1.05,
+        seats: [
+          { id: 'r1-a', nm: '周雨婷', cls: '9班', dorm: '女生223', angle: 90 }, 
+          { id: 'r1-b', nm: '黄艺淇', cls: '9班', dorm: '女生223', angle: 210 },
+          { id: 'r1-c', nm: '', cls: '', dorm: '', angle: 330, isEmpty: true }
         ]
       },
       {
-        key: 'field',
-        title: '一楼靠运动场',
-        cols: 14,
-        desks: [
-          {r: 1, cg: [{c: 1, w: 4}, {c: 6, w: 4}, {c: 11, w: 2}]},
-          {r: 4, cg: [{c: 1, w: 4}, {c: 6, w: 4}, {c: 11, w: 2}]},
-          {r: 7, cg: [{c: 1, w: 4}, {c: 6, w: 4}, {c: 11, w: 2}]},
-          {r: 10, cg: [{c: 1, w: 4}, {c: 6, w: 4}, {c: 11, w: 2}]},
-          {r: 13, cg: [{c: 1, w: 4}, {c: 6, w: 4}, {c: 11, w: 2}]},
-          {r: 16, cg: [{c: 1, w: 4}, {c: 6, w: 4}, {c: 11, w: 2}]},
-          {r: 19, cg: [{c: 1, w: 4}, {c: 6, w: 4}, {c: 11, w: 2}]},
-          {r: 22, cg: [{c: 1, w: 4}, {c: 6, w: 4}, {c: 11, w: 2}]}
-        ],
-        rows: [
-          ['@', '', '', '', '', '', '', '', '', '', '', '', '', ''],
-          ['', '', '黎雅月 2班 女生207', '', '杨芷涵 2班 女生207', '', '', '崇峻 8班 男生308', '', '刘充尉 8班 男生307', '', '', '甘彦斌 8班 男生307', ''],
-          ['', '李雨桐 2班 女生207', '', '刘悠然 2班 女生207', '', '', '盛嘉浩 8班 男生308', '', '黄栩浚 8班 男生307', '', '', '齐骏昊 8班 男生307', '', ''],
-          [],
-          ['', '', '禤雨诗 2班 女生206', '', '李琇娴 2班 女生207', '', '', '', '', '陈博恩 8班 男生308', '', '', '李至 8班 男生306', ''],
-          ['', '谢欣妍 2班 女生206', '', '黄汉榕 2班 女生206', '', '', '张怀瑾 8班 男生308', '', '程曦羽 8班 男生308', '', '', '高维骏 8班 男生306', '', ''],
-          [],
-          ['', '', '宋佳玲 2班 女生205', '', '陈潞嘉 2班 女生206', '', '', '', '', '', '', '', '陈晓阳 8班 男生306', ''],
-          ['', '谢子悦 2班 女生205', '', '曾翔 2班 女生205', '', '', '李凯宇 9班 男生309', '', '', '', '', '吴曈 8班 男生306', '', ''],
-          [],
-          ['', '', '谢益佳 2班 女生205', '', '何楚然 1班 女生204', '', '', '邓楚杰 9班 男生310', '', '凌建宇 9班 男生309', '', '', '李宗卫 7班 男生306', ''],
-          ['', '韩婧宜 2班 女生205', '', '周嘉颖 1班 女生204', '', '', '谭祎航 9班 男生310', '', '', '', '', '余正元 7班 男生306', '', ''],
-          [],
-          ['', '', '', '', '黄瑞霖 1班 女生204', '', '', '薛明晋 9班 男生310', '', '何继亮 9班 男生310', '', '', '', ''],
-          ['', '黄筱筱 1班 女生203', '', '夏子仪 1班 女生203', '', '', '魏子越 9班 男生310', '', '张浩鹏 9班 男生310', '', '', '康子晨 7班 男生305', '', ''],
-          [],
-          ['', '', '范思瑶 1班 女生202', '', '', '', '', '吴旭涛 10班 男生311', '', '李沛霖 10班 男生311', '', '黄泓睿 7班 男生305', '', ''],
-          ['', '林希桐 1班 女生202', '', '汪海伦 1班 女生202', '', '', '唐楚峰 2班 男生311', '', '赖清扬 10班 男生311', '', '', '陈颢阳 7班 男生305', '', ''],
-          [],
-          ['', '', '', '', '冯裕熙 10班 男生312', '', '', '徐琨达 10班 男生312', '', '崔子周 10班 男生311', '', '', '魏有新 7班 男生305', ''],
-          ['', '', '', '梁之晓 6班 男生312', '', '', '叶语宸 10班 男生312', '', '陈致元 10班 男生311', '', '', '伍轩逸 7班 男生305', '', ''],
-          ['', '', '', '', '', '', '', '', '', '', '', '', '', '@'],
-          ['', '', '', '', '', '', '', '李治臻 10班 男生312', '', '', '', '', '', ''],
-          ['', '', '', '', '', '', '何昱澍 10班 男生312', '', '', '', '', '', '', ''],
-          ['@', '', '', '', '', '', '', '', '', '', '', '', '@', ''],
-          ['', '', '', '', '', '', '', '{label:一楼 靠近运动场}', '', '', '', '', '', '']
+        cx: 9.5, cy: 26, r: 1.05,
+        seats: [
+          { id: 'r2-a', nm: '罗涵', cls: '9班', dorm: '女生221', angle: 135 }, 
+          { id: 'r2-b', nm: '黎昱言', cls: '9班', dorm: '女生221', angle: 45 },  
+          { id: 'r2-c', nm: '贾涵淇', cls: '9班', dorm: '女生221', angle: 225 }, 
+          { id: 'r2-d', nm: '马景晨', cls: '9班', dorm: '女生221', angle: 315 }  
         ]
       },
       {
-        key: 'floor2',
-        title: '二楼',
-        cols: 11,
-        desks: [
-          {r: 1, cg: [{c: 1, w: 2}, {c: 4, w: 2}, {c: 9, w: 2}]},
-          {r: 4, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 7, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 10, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 13, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 16, cg: [{c: 1, w: 2}, {c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 19, cg: [{c: 4, w: 4}, {c: 9, w: 2}]},
-          {r: 22, cg: [{c: 4, w: 4}, {c: 9, w: 2}]}
-        ],
-        roundDesks: [
-          {
-            cx: 4.5, cy: 26, r: 1.05,
-            seats: [
-              {id: 'r1-a', nm: '周雨婷', cls: '9班', dorm: '女生223', angle: 90},
-              {id: 'r1-b', nm: '黄艺淇', cls: '9班', dorm: '女生223', angle: 210},
-              {id: 'r1-c', nm: '', cls: '', dorm: '', angle: 330, isEmpty: true}
-            ]
-          },
-          {
-            cx: 9.5, cy: 26, r: 1.05,
-            seats: [
-              {id: 'r2-a', nm: '罗涵', cls: '9班', dorm: '女生221', angle: 135},
-              {id: 'r2-b', nm: '黎昱言', cls: '9班', dorm: '女生221', angle: 45},
-              {id: 'r2-c', nm: '贾涵淇', cls: '9班', dorm: '女生221', angle: 225},
-              {id: 'r2-d', nm: '马景晨', cls: '9班', dorm: '女生221', angle: 315}
-            ]
-          },
-          {
-            cx: 4.5, cy: 30, r: 1.05,
-            seats: [
-              {id: 'r3-a', nm: '黄紫琦', cls: '10班', dorm: '女生224', angle: 90},
-              {id: 'r3-b', nm: '彭莉珺', cls: '10班', dorm: '女生224', angle: 210},
-              {id: 'r3-c', nm: '梁睿', cls: '10班', dorm: '女生224', angle: 330}
-            ]
-          },
-          {
-            cx: 9.5, cy: 30, r: 1.05,
-            seats: [
-              {id: 'r4-a', nm: '陈雨昕', cls: '10班', dorm: '女生224', angle: 90},
-              {id: 'r4-b', nm: '曹梓茵', cls: '10班', dorm: '女生224', angle: 210},
-              {id: 'r4-c', nm: '陈思妤', cls: '10班', dorm: '女生224', angle: 330}
-            ]
-          }
-        ],
-        rows: [
-          [],
-          ['', '', '杨丹妍 3班 女生210', '', '', '', '', '', '', '梁宝方 4班 女生211', ''],
-          ['', '单家宝 3班 女生210', '', '', '黄梓茵 4班 女生211', '', '', '', '', '', '李爱瑶 4班 女生211'],
-          [],
-          ['', '', '袁璐菡 3班 女生210', '', '', '梁熙元 5班 女生213', '', '蔡睿琦 5班 女生213', '', '', '杨卓婷 5班 女生214'],
-          ['', '张曼钰 3班 女生209', '', '', '危笑 5班 女生213', '', '方纯 5班 女生213', '', '', '', ''],
-          [],
-          ['', '', '吴施霖 3班 女生209', '', '', '', '', '周星彤 5班 女生214', '', '', '单家琦 5班 女生214'],
-          ['', '姚雅芷 3班 女生209', '', '', '谢雨芯 6班 女生215', '', '宋怡霓 5班 女生214', '', '', '邹欣彤 5班 女生214', ''],
-          [],
-          ['', '', '甄思嫣 3班 女生209', '', '', '马莉亚 6班 女生215', '', '孙奕帆 6班 女生215', '', '', '周茜琦 6班 女生216'],
-          ['', '常予馨 3班 女生209', '', '', '陈奕彤 6班 女生215', '', '郎奕霖 6班 女生215', '', '', '何杨安琪 6班 女生216', ''],
-          [],
-          ['', '', '庄悦欣 3班 女生208', '', '', '马嘉 6班 女生217', '', '尹黎昕 6班 女生216', '', '', '刘若蕾 6班 女生216'],
-          ['', '黄钰涵 3班 女生208', '', '', '曾子言 6班 女生217', '', '陈予洵 6班 女生217', '', '', '陈晓璇 6班 女生216', ''],
-          [],
-          ['', '', '', '', '', '卓奕霓 6班 女生217', '', '', '', '', '许馨雅 7班 女生218'],
-          ['', '林子涵 3班 女生208', '', '', '黄诗淇 6班 女生217', '', '陈绰淼 7班 女生218', '', '', '朱芷筠 7班 女生218', ''],
-          [],
-          ['', '', '', '', '', '黄思予 7班 女生219', '', '郑云朵 7班 女生219', '', '', '顾知言 7班 女生218'],
-          ['', '', '', '', '补斯渝 7班 女生219', '', '龚珏 7班 女生219', '', '', '许馨怡 7班 女生218', ''],
-          [],
-          ['', '', '', '', '', '林心蕾 7班 女生219', '', '李佳琪 8班 女生220', '', '万林 8班 女生220', ''],
-          ['', '', '', '', '陈雨诺 7班 女生219', '', '', '', '', '', '郑北伊 9班 女生221'],
-          [], // 23
-          [], // 24
-          [], // 25
-          [], // 26
-          [], // 27
-          [], // 28
-          [], // 29
-          [], // 30
-          [], // 31
-          ['', '', '', '', '{label:二楼}', '', '', '', '', '', ''] // 32
+        cx: 4.5, cy: 30, r: 1.05,
+        seats: [
+          { id: 'r3-a', nm: '黄紫琦', cls: '10班', dorm: '女生224', angle: 90 },
+          { id: 'r3-b', nm: '彭莉珺', cls: '10班', dorm: '女生224', angle: 210 },
+          { id: 'r3-c', nm: '梁睿', cls: '10班', dorm: '女生224', angle: 330 }
+        ]
+      },
+      {
+        cx: 9.5, cy: 30, r: 1.05,
+        seats: [
+          { id: 'r4-a', nm: '陈雨昕', cls: '10班', dorm: '女生224', angle: 90 },
+          { id: 'r4-b', nm: '曹梓茵', cls: '10班', dorm: '女生224', angle: 210 },
+          { id: 'r4-c', nm: '陈思妤', cls: '10班', dorm: '女生224', angle: 330 }
         ]
       }
-    ];
+    ],
+    rows: [
+      [],
+      ['','','杨丹妍 3班 女生210','','','','','','','梁宝方 4班 女生211',''],
+      ['','单家宝 3班 女生210','','','黄梓茵 4班 女生211','','','','','','李爱瑶 4班 女生211'],
+      [],
+      ['','','袁璐菡 3班 女生210','','','梁熙元 5班 女生213','','蔡睿琦 5班 女生213','','','杨卓婷 5班 女生214'],
+      ['','张曼钰 3班 女生209','','','危笑 5班 女生213','','方纯 5班 女生213','','','',''],
+      [],
+      ['','','吴施霖 3班 女生209','','','','','周星彤 5班 女生214','','','单家琦 5班 女生214'],
+      ['','姚雅芷 3班 女生209','','','谢雨芯 6班 女生215','','宋怡霓 5班 女生214','','','邹欣彤 5班 女生214',''],
+      [],
+      ['','','甄思嫣 3班 女生209','','','马莉亚 6班 女生215','','孙奕帆 6班 女生215','','','周茜琦 6班 女生216'],
+      ['','常予馨 3班 女生209','','','陈奕彤 6班 女生215','','郎奕霖 6班 女生215','','','何杨安琪 6班 女生216',''],
+      [],
+      ['','','庄悦欣 3班 女生208','','','马嘉 6班 女生217','','尹黎昕 6班 女生216','','','刘若蕾 6班 女生216'],
+      ['','黄钰涵 3班 女生208','','','曾子言 6班 女生217','','陈予洵 6班 女生217','','','陈晓璇 6班 女生216',''],
+      [],
+      ['','','','','','卓奕霓 6班 女生217','','','','','许馨雅 7班 女生218'],
+      ['','林子涵 3班 女生208','','','黄诗淇 6班 女生217','','陈绰淼 7班 女生218','','','朱芷筠 7班 女生218',''],
+      [],
+      ['','','','','','黄思予 7班 女生219','','郑云朵 7班 女生219','','','顾知言 7班 女生218'],
+      ['','','','','补斯渝 7班 女生219','','龚珏 7班 女生219','','','许馨怡 7班 女生218',''],
+      [],
+      ['','','','','','林心蕾 7班 女生219','','李佳琪 8班 女生220','','万林 8班 女生220',''],
+      ['','','','','陈雨诺 7班 女生219','','','','','','郑北伊 9班 女生221'],
+      [], // 23
+      [], // 24
+      [], // 25
+      [], // 26
+      [], // 27
+      [], // 28
+      [], // 29
+      [], // 30
+      [], // 31
+      ['','','','','{label:二楼}','','','','','',''] // 32
+    ]
+  }
+];
 
-    /* ==================== 状态存储 ==================== */
-    const STORE_KEY = 'guihua-seating-11-29';
-    const state = loadState();
-    const seatEls = [];
-    let mode = 'present';
+/* ==================== 状态存储与自动重置 ==================== */
+const STORE_KEY = 'guihua-seating-11-29';
+const TIME_KEY = 'guihua-seating-last-mod';
+const EXPIRE_MS = 2 * 60 * 60 * 1000; // 2小时
+const state = loadState();
+const seatEls = [];
+let mode = 'present';
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORE_KEY);
-        const obj = raw ? JSON.parse(raw) : {};
-        return (obj && typeof obj === 'object') ? obj : {};
-      } catch (e) {return {};}
+function loadState(){
+  try{
+    const lastMod = localStorage.getItem(TIME_KEY);
+    if (lastMod && Date.now() - parseInt(lastMod, 10) > EXPIRE_MS) {
+      localStorage.removeItem(STORE_KEY);
+      localStorage.removeItem(TIME_KEY);
+      return {};
     }
-    function saveState() {
-      try {localStorage.setItem(STORE_KEY, JSON.stringify(state));} catch (e) { }
-    }
+    const raw = localStorage.getItem(STORE_KEY);
+    const obj = raw ? JSON.parse(raw) : {};
+    return (obj && typeof obj === 'object') ? obj : {};
+  }catch(e){ return {}; }
+}
+function saveState(){
+  try{ 
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    localStorage.setItem(TIME_KEY, Date.now().toString());
+  }catch(e){}
+}
 
-    /* ==================== 构建界面 ==================== */
-    const mainEl = document.getElementById('main');
-    const tabsEl = document.getElementById('tabs');
-    const modeSel = document.getElementById('modeSelect');
-    const resetBtn = document.getElementById('resetBtn');
-    const exportBtn = document.getElementById('exportBtn');
+// 每1分钟检查一次是否超时，超时自动重置界面
+setInterval(() => {
+  const lastMod = localStorage.getItem(TIME_KEY);
+  if (lastMod && Date.now() - parseInt(lastMod, 10) > EXPIRE_MS) {
+    localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(TIME_KEY);
+    Object.keys(state).forEach(k => delete state[k]);
+    render();
+  }
+}, 60000);
 
-    SHEETS.forEach((sheet, si) => {
-      const panel = document.createElement('section');
-      panel.className = 'panel' + (si === 0 ? ' active' : '');
-      panel.dataset.key = sheet.key;
+/* ==================== 构建界面 ==================== */
+const mainEl   = document.getElementById('main');
+const tabsEl   = document.getElementById('tabs');
+const modeSel  = document.getElementById('modeSelect');
+const resetBtn = document.getElementById('resetBtn');
+const exportBtn = document.getElementById('exportBtn');
 
-      const stats = document.createElement('div');
-      stats.className = 'stats';
-      panel.appendChild(stats);
+SHEETS.forEach((sheet, si) => {
+  const panel = document.createElement('section');
+  panel.className = 'panel' + (si === 0 ? ' active' : '');
+  panel.dataset.key = sheet.key;
 
-      const scroll = document.createElement('div');
-      scroll.className = 'sheet-scroll';
+  const stats = document.createElement('div');
+  stats.className = 'stats';
+  panel.appendChild(stats);
 
-      const grid = document.createElement('div');
-      grid.className = 'grid';
-      grid.style.setProperty('--cols', sheet.cols);
-      grid.style.minWidth =
-        'calc(' + sheet.cols + ' * 74px + ' + (sheet.cols - 1) * 5 + 'px)';
+  const scroll = document.createElement('div');
+  scroll.className = 'sheet-scroll';
 
-      const cellMap = {};
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  grid.style.setProperty('--cols', sheet.cols);
+  // 移除了原本的 grid.style.minWidth 硬编码，完全依赖 CSS 自适应
 
-      sheet.rows.forEach((row, r) => {
-        for (let c = 0; c < sheet.cols; c++) {
-          let raw = row[c];
-          if (raw === undefined || raw === null) raw = '';
+  const cellMap = {};
 
-          const cell = document.createElement('div');
-          cell.className = 'cell';
+  sheet.rows.forEach((row, r) => {
+    for (let c = 0; c < sheet.cols; c++) {
+      let raw = row[c];
+      if (raw === undefined || raw === null) raw = '';
 
-          if (raw === '') {
-            cell.classList.add('empty');
-          } else if (raw === '@') {
-            cell.classList.add('door');
-            cell.textContent = '门';
-          } else if (typeof raw === 'object' && raw.label) {
-            cell.classList.add('label');
-            cell.textContent = raw.label;
-          } else if (typeof raw === 'string' && raw.indexOf('{label:') === 0) {
-            cell.classList.add('label');
-            cell.textContent = raw.slice(7, -1);
-          } else {
-            const parts = String(raw).split(' ');
-            const nm = parts[0] || '';
-            const cls = parts[1] || '';
-            const dorm = parts[2] || '';
-            const id = sheet.key + '-' + r + '-' + c;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
 
-            const seat = document.createElement('div');
-            seat.className = 'seat';
-            seat.dataset.id = id;
-            seat.innerHTML =
-              '<span class="nm">' + nm + '</span>' +
-              '<span class="meta">' + cls + ' · ' + dorm + '</span>';
-            seat.addEventListener('click', function () {handleSeatClick(id);});
-
-            cell.appendChild(seat);
-            seatEls.push({id: id, el: seat, sheetKey: sheet.key});
-          }
-
-          cellMap[r + ',' + c] = cell;
-          grid.appendChild(cell);
-        }
-      });
-
-      grid._cellMap = cellMap;
-
-      /* --- 构建圆桌（绝对定位） --- */
-      if (sheet.key === 'floor2' && sheet.roundDesks) {
-        sheet.roundDesks.forEach(desk => {
-          const circle = document.createElement('div');
-          circle.className = 'round-table-frame round-circle';
-          grid.appendChild(circle);
-
-          desk.seats.forEach(seat => {
-            if (seat.isEmpty) {
-              const eb = document.createElement('div');
-              eb.className = 'empty-box round-seat';
-              grid.appendChild(eb);
-            } else {
-              const el = document.createElement('div');
-              el.className = 'seat round-seat';
-              el.dataset.id = seat.id;
-              el.innerHTML =
-                '<span class="nm">' + seat.nm + '</span>' +
-                '<span class="meta">' + seat.cls + ' · ' + seat.dorm + '</span>';
-              el.addEventListener('click', function () {handleSeatClick(seat.id);});
-              grid.appendChild(el);
-              seatEls.push({id: seat.id, el: el, sheetKey: sheet.key});
-            }
-          });
-        });
-      }
-
-      scroll.appendChild(grid);
-      panel.appendChild(scroll);
-      mainEl.appendChild(panel);
-
-      const btn = document.createElement('button');
-      btn.className = 'tab' + (si === 0 ? ' active' : '');
-      btn.textContent = sheet.title;
-      btn.dataset.key = sheet.key;
-      btn.addEventListener('click', function () {activate(sheet.key);});
-      tabsEl.appendChild(btn);
-    });
-
-    /* ==================== 外框绘制（长桌 + 圆桌） ==================== */
-    function drawFrames(sheetKey) {
-      const panel = document.querySelector('.panel[data-key="' + sheetKey + '"]');
-      if (!panel || !panel.classList.contains('active')) return;
-
-      const grid = panel.querySelector('.grid');
-      if (!grid || !grid._cellMap) return;
-
-      grid.querySelectorAll('.desk-frame').forEach(function (n) {n.remove();});
-
-      const gridRect = grid.getBoundingClientRect();
-      if (!gridRect.width) return;
-
-      const sheet = SHEETS.find(function (s) {return s.key === sheetKey;});
-
-      if (sheet.desks) {
-        sheet.desks.forEach(function (desk) {
-          desk.cg.forEach(function (cg) {
-            let hasSeat = false;
-            let minL = Infinity, minT = Infinity, maxR = -Infinity, maxB = -Infinity;
-
-            for (let r = desk.r; r < desk.r + 2; r++) {
-              for (let c = cg.c; c < cg.c + cg.w; c++) {
-                const cell = grid._cellMap[r + ',' + c];
-                if (!cell) continue;
-                if (cell.querySelector('.seat')) hasSeat = true;
-                const rc = cell.getBoundingClientRect();
-                if (rc.width > 0 && rc.height > 0) {
-                  minL = Math.min(minL, rc.left);
-                  minT = Math.min(minT, rc.top);
-                  maxR = Math.max(maxR, rc.right);
-                  maxB = Math.max(maxB, rc.bottom);
-                }
-              }
-            }
-
-            if (!hasSeat || minL === Infinity) return;
-
-            const f = document.createElement('div');
-            f.className = 'desk-frame';
-            f.style.left = (minL - gridRect.left) + 'px';
-            f.style.top = (minT - gridRect.top) + 'px';
-            f.style.width = (maxR - minL) + 'px';
-            f.style.height = (maxB - minT) + 'px';
-            grid.appendChild(f);
-          });
-        });
-      }
-
-      if (sheet.roundDesks) {
-        let colW = 74, rowH = 48, gap = 5;
-        const anyCell = grid.querySelector('.cell');
-        if (anyCell) {
-          colW = anyCell.offsetWidth;
-          rowH = anyCell.offsetHeight;
-          const style = window.getComputedStyle(grid);
-          gap = parseFloat(style.gap) || 5;
-        }
-
-        const circles = grid.querySelectorAll('.round-circle');
-        const seats = grid.querySelectorAll('.round-seat');
-
-        let cIndex = 0;
-        let sIndex = 0;
-
-        sheet.roundDesks.forEach(desk => {
-          const x_center = desk.cx * (colW + gap) + colW / 2;
-          const y_center = desk.cy * (rowH + gap) + rowH / 2;
-          const R = colW * (desk.r || 1.05);
-
-          const circle = circles[cIndex++];
-          if (circle) {
-            circle.style.left = (x_center - R) + 'px';
-            circle.style.top = (y_center - R) + 'px';
-            circle.style.width = (R * 2) + 'px';
-            circle.style.height = (R * 2) + 'px';
-          }
-
-          desk.seats.forEach(seat => {
-            const el = seats[sIndex++];
-            if (!el) return;
-
-            const angleRad = (seat.angle * Math.PI) / 180;
-            const X = x_center + R * Math.cos(angleRad);
-            const Y = y_center - R * Math.sin(angleRad);
-
-            const w = colW;
-            const h = rowH;
-
-            el.style.width = w + 'px';
-            el.style.height = h + 'px';
-            el.style.left = (X - w / 2) + 'px';
-            el.style.top = (Y - h / 2) + 'px';
-          });
-        });
-      }
-    }
-
-    /* ==================== 交互逻辑 ==================== */
-    function activate(key) {
-      document.querySelectorAll('.panel').forEach(function (p) {
-        p.classList.toggle('active', p.dataset.key === key);
-      });
-      document.querySelectorAll('.tab').forEach(function (t) {
-        t.classList.toggle('active', t.dataset.key === key);
-      });
-      requestAnimationFrame(function () {drawFrames(key);});
-    }
-
-    function handleSeatClick(id) {
-      const cur = state[id] || null;
-      let next;
-
-      if (mode === 'present') {
-        if (cur === 'leave' || cur === 'stop') return;
-        next = (cur === 'present') ? null : 'present';
-      } else if (mode === 'leave') {
-        next = (cur === 'leave') ? null : 'leave';
+      if (raw === '') {
+        cell.classList.add('empty');
+      } else if (raw === '@') {
+        cell.classList.add('door');
+        cell.textContent = '门';
+      } else if (typeof raw === 'object' && raw.label) {
+        cell.classList.add('label');
+        cell.textContent = raw.label;
+      } else if (typeof raw === 'string' && raw.indexOf('{label:') === 0) {
+        cell.classList.add('label');
+        cell.textContent = raw.slice(7, -1);
       } else {
-        next = (cur === 'stop') ? null : 'stop';
+        const parts = String(raw).split(' ');
+        const nm = parts[0] || '';
+        const cls = parts[1] || '';
+        const dorm = parts[2] || '';
+        const id = sheet.key + '-' + r + '-' + c;
+
+        const seat = document.createElement('div');
+        seat.className = 'seat';
+        seat.dataset.id = id;
+        seat.innerHTML =
+          '<span class="nm">' + nm + '</span>' +
+          '<span class="meta">' + cls + ' · ' + dorm + '</span>';
+        seat.addEventListener('click', function(){ handleSeatClick(id); });
+
+        cell.appendChild(seat);
+        seatEls.push({ id: id, el: seat, sheetKey: sheet.key });
       }
 
-      if (next) state[id] = next;
-      else delete state[id];
+      cellMap[r + ',' + c] = cell;
+      grid.appendChild(cell);
+    }
+  });
 
-      saveState();
-      render();
-      if (navigator.vibrate) navigator.vibrate(8);
+  grid._cellMap = cellMap;
+
+  /* --- 构建圆桌（绝对定位） --- */
+  if (sheet.key === 'floor2' && sheet.roundDesks) {
+    sheet.roundDesks.forEach(desk => {
+      const circle = document.createElement('div');
+      circle.className = 'round-table-frame round-circle';
+      grid.appendChild(circle);
+
+      desk.seats.forEach(seat => {
+        if (seat.isEmpty) {
+          const eb = document.createElement('div');
+          eb.className = 'empty-box round-seat';
+          grid.appendChild(eb);
+        } else {
+          const el = document.createElement('div');
+          el.className = 'seat round-seat';
+          el.dataset.id = seat.id;
+          el.innerHTML =
+            '<span class="nm">' + seat.nm + '</span>' +
+            '<span class="meta">' + seat.cls + ' · ' + seat.dorm + '</span>';
+          el.addEventListener('click', function(){ handleSeatClick(seat.id); });
+          grid.appendChild(el);
+          seatEls.push({ id: seat.id, el: el, sheetKey: sheet.key });
+        }
+      });
+    });
+  }
+
+  scroll.appendChild(grid);
+  panel.appendChild(scroll);
+  mainEl.appendChild(panel);
+
+  const btn = document.createElement('button');
+  btn.className = 'tab' + (si === 0 ? ' active' : '');
+  btn.textContent = sheet.title;
+  btn.dataset.key = sheet.key;
+  btn.addEventListener('click', function(){ activate(sheet.key); });
+  tabsEl.appendChild(btn);
+});
+
+/* ==================== 外框绘制（长桌 + 圆桌） ==================== */
+function drawFrames(sheetKey){
+  const panel = document.querySelector('.panel[data-key="' + sheetKey + '"]');
+  if (!panel || !panel.classList.contains('active')) return;
+
+  const grid = panel.querySelector('.grid');
+  if (!grid || !grid._cellMap) return;
+
+  // 不需要重置缩放，因为已经移除了 transform 逻辑
+  grid.querySelectorAll('.desk-frame').forEach(function(n){ n.remove(); });
+
+  const gridRect = grid.getBoundingClientRect();
+  if (!gridRect.width) return;
+
+  const sheet = SHEETS.find(function(s){ return s.key === sheetKey; });
+
+  /* --- 长桌 --- */
+  if (sheet.desks) {
+    sheet.desks.forEach(function(desk){
+      desk.cg.forEach(function(cg){
+        let hasSeat = false;
+        let minL = Infinity, minT = Infinity, maxR = -Infinity, maxB = -Infinity;
+
+        for (let r = desk.r; r < desk.r + 2; r++){
+          for (let c = cg.c; c < cg.c + cg.w; c++){
+            const cell = grid._cellMap[r + ',' + c];
+            if (!cell) continue;
+            if (cell.querySelector('.seat')) hasSeat = true;
+            const rc = cell.getBoundingClientRect();
+            if (rc.width > 0 && rc.height > 0){
+              minL = Math.min(minL, rc.left);
+              minT = Math.min(minT, rc.top);
+              maxR = Math.max(maxR, rc.right);
+              maxB = Math.max(maxB, rc.bottom);
+            }
+          }
+        }
+
+        if (!hasSeat || minL === Infinity) return;
+
+        const f = document.createElement('div');
+        f.className = 'desk-frame';
+        f.style.left   = (minL - gridRect.left) + 'px';
+        f.style.top    = (minT - gridRect.top)  + 'px';
+        f.style.width  = (maxR - minL) + 'px';
+        f.style.height = (maxB - minT) + 'px';
+        grid.appendChild(f);
+      });
+    });
+  }
+
+  /* --- 圆桌 --- */
+  if (sheet.roundDesks) {
+    let colW = 74, rowH = 48, gap = 5;
+    const anyCell = grid.querySelector('.cell');
+    if (anyCell) {
+      colW = anyCell.offsetWidth;
+      rowH = anyCell.offsetHeight;
+      const style = window.getComputedStyle(grid);
+      gap = parseFloat(style.gap) || 5;
     }
 
-    /* ==================== 渲染 ==================== */
-    function render() {
-      const counts = {};
-      SHEETS.forEach(function (s) {
-        counts[s.key] = {total: 0, present: 0, leave: 0, stop: 0};
+    const circles = grid.querySelectorAll('.round-circle');
+    const seats = grid.querySelectorAll('.round-seat');
+
+    let cIndex = 0;
+    let sIndex = 0;
+
+    sheet.roundDesks.forEach(desk => {
+      // 极坐标计算位置
+      const x_center = desk.cx * (colW + gap) + colW / 2;
+      const y_center = desk.cy * (rowH + gap) + rowH / 2;
+      const R = colW * (desk.r || 1.05);
+
+      const circle = circles[cIndex++];
+      if (circle) {
+        circle.style.left = (x_center - R) + 'px';
+        circle.style.top = (y_center - R) + 'px';
+        circle.style.width = (R * 2) + 'px';
+        circle.style.height = (R * 2) + 'px';
+      }
+
+      desk.seats.forEach(seat => {
+        const el = seats[sIndex++];
+        if (!el) return;
+
+        const angleRad = (seat.angle * Math.PI) / 180;
+        const X = x_center + R * Math.cos(angleRad);
+        const Y = y_center - R * Math.sin(angleRad);
+
+        const w = colW;
+        const h = rowH;
+
+        el.style.width = w + 'px';
+        el.style.height = h + 'px';
+        el.style.left = (X - w / 2) + 'px';
+        el.style.top = (Y - h / 2) + 'px';
       });
-
-      seatEls.forEach(function (item) {
-        const st = state[item.id] || '';
-        if (st) item.el.dataset.status = st;
-        else item.el.removeAttribute('data-status');
-
-        const c = counts[item.sheetKey];
-        c.total++;
-        if (st) c[st]++;
-      });
-
-      SHEETS.forEach(function (s) {
-        const c = counts[s.key];
-        const box = document.querySelector('.panel[data-key="' + s.key + '"] .stats');
-        if (!box) return;
-        box.innerHTML =
-          '<span>共 <b>' + c.total + '</b> 人</span>' +
-          '<span class="g">已到 <b>' + c.present + '</b></span>' +
-          '<span class="y">请假 <b>' + c.leave + '</b></span>' +
-          '<span class="r">停宿 <b>' + c.stop + '</b></span>';
-      });
-    }
-
-    /* ==================== 模式切换 ==================== */
-    modeSel.addEventListener('change', function () {
-      mode = modeSel.value;
-      document.body.dataset.mode = mode;
-      if (navigator.vibrate) navigator.vibrate(6);
     });
+  }
+}
 
-    /* ==================== 重置 ==================== */
-    resetBtn.addEventListener('click', function () {
-      if (!confirm('确定要清空所有点名 / 请假 / 停宿记录吗？')) return;
-      Object.keys(state).forEach(function (k) {delete state[k];});
-      saveState();
-      render();
-    });
+/* ==================== 交互逻辑 ==================== */
+function activate(key){
+  document.querySelectorAll('.panel').forEach(function(p){
+    p.classList.toggle('active', p.dataset.key === key);
+  });
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.classList.toggle('active', t.dataset.key === key);
+  });
+  requestAnimationFrame(function(){ drawFrames(key); });
+}
 
-    /* ==================== 导出 PNG ==================== */
-    exportBtn.addEventListener('click', function () {
-      const activeTab = document.querySelector('.tab.active');
-      if (!activeTab) return;
-      const key = activeTab.dataset.key;
-      const panel = document.querySelector('.panel[data-key="' + key + '"]');
-      if (!panel) return;
+function handleSeatClick(id){
+  const cur = state[id] || null;
+  let next;
 
-      const btn = this;
-      const oldText = btn.textContent;
-      btn.textContent = '导出中...';
-      btn.disabled = true;
+  if (mode === 'present'){
+    if (cur === 'leave' || cur === 'stop') return;
+    next = (cur === 'present') ? null : 'present';
+  } else if (mode === 'leave'){
+    next = (cur === 'leave') ? null : 'leave';
+  } else {
+    next = (cur === 'stop') ? null : 'stop';
+  }
 
-      const scrollEl = panel.querySelector('.sheet-scroll');
-      const originalOverflow = scrollEl.style.overflow;
-      const originalWidth = scrollEl.style.width;
-      const originalMaxWidth = scrollEl.style.maxWidth;
+  if (next) state[id] = next;
+  else delete state[id];
 
-      // 临时展开滚动区域，让完整内容被截取
-      scrollEl.style.overflow = 'visible';
-      scrollEl.style.width = 'max-content';
-      scrollEl.style.maxWidth = 'none';
+  saveState();
+  render();
+  if (navigator.vibrate) navigator.vibrate(8);
+}
 
-      // 重绘边框，确保尺寸变化后长桌/圆桌对齐
+/* ==================== 渲染 ==================== */
+function render(){
+  const counts = {};
+  SHEETS.forEach(function(s){
+    counts[s.key] = { total: 0, present: 0, leave: 0, stop: 0 };
+  });
+
+  seatEls.forEach(function(item){
+    const st = state[item.id] || '';
+    if (st) item.el.dataset.status = st;
+    else item.el.removeAttribute('data-status');
+
+    const c = counts[item.sheetKey];
+    c.total++;
+    if (st) c[st]++;
+  });
+
+  SHEETS.forEach(function(s){
+    const c = counts[s.key];
+    const box = document.querySelector('.panel[data-key="' + s.key + '"] .stats');
+    if (!box) return;
+    box.innerHTML =
+      '<span>共 <b>' + c.total + '</b> 人</span>' +
+      '<span class="g">已到 <b>' + c.present + '</b></span>' +
+      '<span class="y">请假 <b>' + c.leave + '</b></span>' +
+      '<span class="r">停宿 <b>' + c.stop + '</b></span>';
+  });
+}
+
+/* ==================== 模式切换 ==================== */
+modeSel.addEventListener('change', function(){
+  mode = modeSel.value;
+  document.body.dataset.mode = mode;
+  if (navigator.vibrate) navigator.vibrate(6);
+});
+
+/* ==================== 重置 ==================== */
+resetBtn.addEventListener('click', function(){
+  if (!confirm('确定要清空所有点名 / 请假 / 停宿记录吗？')) return;
+  Object.keys(state).forEach(function(k){ delete state[k]; });
+  localStorage.removeItem(STORE_KEY);
+  localStorage.removeItem(TIME_KEY);
+  render();
+});
+
+/* ==================== 导出 PNG ==================== */
+exportBtn.addEventListener('click', function(){
+  const activeTab = document.querySelector('.tab.active');
+  if (!activeTab) return;
+  const key = activeTab.dataset.key;
+  const panel = document.querySelector('.panel[data-key="' + key + '"]');
+  if (!panel) return;
+
+  const btn = this;
+  const oldText = btn.textContent;
+  btn.textContent = '导出中...';
+  btn.disabled = true;
+
+  const scrollEl = panel.querySelector('.sheet-scroll');
+  const originalOverflow = scrollEl.style.overflow;
+  const originalWidth = scrollEl.style.width;
+  const originalMaxWidth = scrollEl.style.maxWidth;
+
+  scrollEl.style.overflow = 'visible';
+  scrollEl.style.width = 'max-content';
+  scrollEl.style.maxWidth = 'none';
+
+  drawFrames(key);
+
+  setTimeout(() => {
+    html2canvas(panel, {
+      scale: 2,
+      backgroundColor: '#f5f6f8',
+      useCORS: true,
+      logging: false
+    }).then(canvas => {
+      scrollEl.style.overflow = originalOverflow;
+      scrollEl.style.width = originalWidth;
+      scrollEl.style.maxWidth = originalMaxWidth;
       drawFrames(key);
 
-      // 给一点时间让浏览器重排
-      setTimeout(() => {
-        html2canvas(panel, {
-          scale: 2,
-          backgroundColor: '#f5f6f8',
-          useCORS: true,
-          logging: false
-        }).then(canvas => {
-          // 恢复样式
-          scrollEl.style.overflow = originalOverflow;
-          scrollEl.style.width = originalWidth;
-          scrollEl.style.maxWidth = originalMaxWidth;
-          drawFrames(key);
+      const imgData = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = '桂花自习_' + activeTab.textContent + '.png';
+      link.href = imgData;
+      link.click();
 
-          // 下载图片
-          const imgData = canvas.toDataURL('image/png');
-          const link = document.createElement('a');
-          link.download = '桂花自习_' + activeTab.textContent + '.png';
-          link.href = imgData;
-          link.click();
-
-          btn.textContent = oldText;
-          btn.disabled = false;
-        }).catch(err => {
-          console.error(err);
-          // 恢复样式
-          scrollEl.style.overflow = originalOverflow;
-          scrollEl.style.width = originalWidth;
-          scrollEl.style.maxWidth = originalMaxWidth;
-          drawFrames(key);
-
-          alert('导出失败，请重试');
-          btn.textContent = oldText;
-          btn.disabled = false;
-        });
-      }, 100);
+      btn.textContent = oldText;
+      btn.disabled = false;
+    }).catch(err => {
+      console.error(err);
+      scrollEl.style.overflow = originalOverflow;
+      scrollEl.style.width = originalWidth;
+      scrollEl.style.maxWidth = originalMaxWidth;
+      drawFrames(key);
+      
+      alert('导出失败，请重试');
+      btn.textContent = oldText;
+      btn.disabled = false;
     });
+  }, 100);
+});
 
-    /* ==================== 窗口尺寸变化 ==================== */
-    let resizeTimer;
-    window.addEventListener('resize', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        const active = document.querySelector('.panel.active');
-        if (active) drawFrames(active.dataset.key);
-      }, 120);
-    });
+/* ==================== 窗口尺寸变化 ==================== */
+let resizeTimer;
+window.addEventListener('resize', function(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){
+    const active = document.querySelector('.panel.active');
+    if (active) drawFrames(active.dataset.key);
+  }, 120);
+});
 
-    /* ==================== 启动 ==================== */
-    document.body.dataset.mode = mode;
-    render();
+/* ==================== 启动 ==================== */
+document.body.dataset.mode = mode;
+render();
 
-    requestAnimationFrame(function () {
-      const active = document.querySelector('.panel.active');
-      if (active) drawFrames(active.dataset.key);
-    });
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        const active = document.querySelector('.panel.active');
-        if (active) drawFrames(active.dataset.key);
-      });
-    }
-  </script>
+requestAnimationFrame(function(){
+  const active = document.querySelector('.panel.active');
+  if (active) drawFrames(active.dataset.key);
+});
+if (document.fonts && document.fonts.ready){
+  document.fonts.ready.then(function(){
+    const active = document.querySelector('.panel.active');
+    if (active) drawFrames(active.dataset.key);
+  });
+}
+</script>
 </body>
-
 </html>
