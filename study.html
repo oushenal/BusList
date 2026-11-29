@@ -168,6 +168,82 @@
       box-shadow: 0 2px 8px rgba(47, 109, 246, .28);
     }
 
+    /* ============ 搜索栏 ============ */
+    .search-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-bar-wrap input {
+      flex: 1;
+      min-width: 100px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      background: #f8fafc;
+      color: var(--txt);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .search-bar-wrap input:focus {
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    .search-bar-wrap button {
+      padding: 8px 16px;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .search-bar-wrap button:active {
+      background: #1d4ed8;
+    }
+
+    .search-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .search-nav button {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #475569;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+
+    .search-nav button:active {
+      background: #f1f5f9;
+    }
+
+    .search-count {
+      font-size: 12px;
+      color: #64748b;
+      white-space: nowrap;
+      min-width: 36px;
+      text-align: center;
+    }
+
     /* ============ 面板 ============ */
     .panel {
       display: none;
@@ -416,6 +492,19 @@
       cursor: default;
     }
 
+    /* 搜索高亮 */
+    .search-hit-all {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      z-index: 5 !important;
+    }
+
+    .search-hit-active {
+      box-shadow: 0 0 0 3px #f59e0b !important;
+      z-index: 10 !important;
+      background: #fcd34d !important;
+    }
+
     /* ============ 电脑端放大 ============ */
     @media (min-width: 900px) {
       .grid {
@@ -504,7 +593,6 @@
 
     /* =========================================================
    导出专用样式（临时开启，截图后关闭）
-   强制使用固定列宽，保证名字完整，右侧不留白
    ========================================================= */
     body.exporting .panel.active {
       width: max-content !important;
@@ -550,6 +638,152 @@
     body.exporting .stats b {
       font-size: 13px !important;
     }
+
+    /* ============ 弹窗 (Modal) ============ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 40, .5);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+      animation: modalIn 0.25s ease;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      font-weight: 700;
+      font-size: 16px;
+      color: #23272e;
+      border-bottom: 1px solid #e4e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      font-size: 16px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:active {
+      background: #e2e8f0;
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+    }
+
+    .modal-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #e4e7eb;
+      cursor: pointer;
+      font-weight: 600;
+      color: #23272e;
+      background: #f5f6f8;
+      font-size: 14px;
+      font-family: inherit;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .modal-btn:active {
+      transform: scale(0.98);
+      background: #eef1f6;
+    }
+
+    .modal-btn.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .modal-btn.primary:active {
+      background: #1d4ed8;
+    }
+
+    .modal-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .modal-divider {
+      height: 1px;
+      background: #e4e7eb;
+      margin: 16px 0;
+    }
+
+    .modal-subtitle {
+      font-weight: 600;
+      font-size: 14px;
+      color: #23272e;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .absentee-textarea {
+      width: 100%;
+      height: 150px;
+      padding: 10px;
+      border: 1px solid #e4e7eb;
+      border-radius: 8px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      background: #f8fafc;
+      color: #334155;
+      resize: none;
+      outline: none;
+    }
   </style>
 </head>
 
@@ -565,13 +799,48 @@
           <option value="stop">停宿</option>
         </select>
         <button class="btn" id="resetBtn">重置</button>
-        <button class="btn export" id="exportBtn">导出PNG</button>
+        <button class="btn export" id="openExportModalBtn">导出</button>
       </div>
     </header>
     <nav class="tabs" id="tabs"></nav>
+
+    <!-- 搜索栏 -->
+    <div class="search-bar-wrap">
+      <input type="search" id="searchInput" placeholder="输入姓名搜索定位..." autocomplete="off">
+      <button id="searchBtn">搜索</button>
+      <div class="search-nav" id="searchNavWrap" style="display: none;">
+        <button id="prevBtn">↑</button>
+        <span class="search-count" id="searchCount">1/1</span>
+        <button id="nextBtn">↓</button>
+      </div>
+    </div>
   </div>
 
   <main id="main"></main>
+
+  <!-- 导出与统计弹窗 -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>导出与统计</span>
+        <button class="modal-close" id="closeModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <button class="modal-btn primary" id="btnExportCurrent">导出当前页 PNG</button>
+        <button class="modal-btn primary" id="btnExportAll">导出全部 3 页 PNG</button>
+
+        <div class="modal-divider"></div>
+
+        <div class="modal-subtitle">
+          <span>未到人员名单</span>
+          <button class="btn"
+            style="padding: 4px 10px; font-size: 12px; color: var(--blue); border-color: #cfdcff; background: #f2f6ff;"
+            id="btnCopyAbsentee">复制</button>
+        </div>
+        <textarea class="absentee-textarea" id="absenteeList" readonly placeholder="暂无未到人员"></textarea>
+      </div>
+    </div>
+  </div>
 
   <script>
     /* ==================== 数据 ==================== */
@@ -781,7 +1050,27 @@
     const tabsEl = document.getElementById('tabs');
     const modeSel = document.getElementById('modeSelect');
     const resetBtn = document.getElementById('resetBtn');
-    const exportBtn = document.getElementById('exportBtn');
+
+    // 弹窗相关元素
+    const openExportModalBtn = document.getElementById('openExportModalBtn');
+    const exportModal = document.getElementById('exportModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const btnExportCurrent = document.getElementById('btnExportCurrent');
+    const btnExportAll = document.getElementById('btnExportAll');
+    const absenteeList = document.getElementById('absenteeList');
+    const btnCopyAbsentee = document.getElementById('btnCopyAbsentee');
+
+    // 搜索相关
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchNavWrap = document.getElementById('searchNavWrap');
+    const searchCountEl = document.getElementById('searchCount');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let searchMatches = [];
+    let searchIndex = -1;
+    let lastKeyword = '';
 
     SHEETS.forEach((sheet, si) => {
       const panel = document.createElement('section');
@@ -880,14 +1169,19 @@
       btn.className = 'tab' + (si === 0 ? ' active' : '');
       btn.textContent = sheet.title;
       btn.dataset.key = sheet.key;
-      btn.addEventListener('click', function () {activate(sheet.key);});
+      btn.addEventListener('click', function () {
+        activate(sheet.key);
+        // 切换标签时清空搜索状态
+        resetSearch();
+        searchInput.value = '';
+      });
       tabsEl.appendChild(btn);
     });
 
     /* ==================== 外框绘制 ==================== */
     function drawFrames(sheetKey) {
       const panel = document.querySelector('.panel[data-key="' + sheetKey + '"]');
-      if (!panel || !panel.classList.contains('active')) return;
+      if (!panel) return;
 
       const grid = panel.querySelector('.grid');
       if (!grid || !grid._cellMap) return;
@@ -1043,14 +1337,13 @@
       });
     }
 
-    /* ==================== 模式切换 ==================== */
+    /* ==================== 模式切换与重置 ==================== */
     modeSel.addEventListener('change', function () {
       mode = modeSel.value;
       document.body.dataset.mode = mode;
       if (navigator.vibrate) navigator.vibrate(6);
     });
 
-    /* ==================== 重置 ==================== */
     resetBtn.addEventListener('click', function () {
       if (!confirm('确定要清空所有点名 / 请假 / 停宿记录吗？')) return;
       Object.keys(state).forEach(function (k) {delete state[k];});
@@ -1059,56 +1352,297 @@
       render();
     });
 
-    /* ==================== 导出 PNG ==================== */
-    exportBtn.addEventListener('click', function () {
-      const activeTab = document.querySelector('.tab.active');
-      if (!activeTab) return;
-      const key = activeTab.dataset.key;
-      const panel = document.querySelector('.panel[data-key="' + key + '"]');
-      if (!panel) return;
-
-      const btn = this;
-      const oldText = btn.textContent;
-      btn.textContent = '导出中...';
-      btn.disabled = true;
-
-      // 切换至导出专用固定尺寸模式
-      document.body.classList.add('exporting');
-
-      requestAnimationFrame(() => {
-        // 重绘边框，因为列宽变成了固定的 74px，绝对定位的圆桌需要重新计算
-        drawFrames(key);
-
-        setTimeout(() => {
-          html2canvas(panel, {
-            scale: 2,
-            backgroundColor: '#f5f6f8',
-            useCORS: true,
-            logging: false
-          }).then(canvas => {
-            // 恢复移动端原始显示
-            document.body.classList.remove('exporting');
-            drawFrames(key);
-
-            const imgData = canvas.toDataURL('image/png');
-            const link = document.createElement('a');
-            link.download = '桂花自习_' + activeTab.textContent + '.png';
-            link.href = imgData;
-            link.click();
-
-            btn.textContent = oldText;
-            btn.disabled = false;
-          }).catch(err => {
-            console.error(err);
-            document.body.classList.remove('exporting');
-            drawFrames(key);
-
-            alert('导出失败，请重试');
-            btn.textContent = oldText;
-            btn.disabled = false;
-          });
-        }, 150);
+    /* ==================== 搜索功能 ==================== */
+    function resetSearch() {
+      searchMatches = [];
+      searchIndex = -1;
+      lastKeyword = '';
+      document.querySelectorAll('.search-hit-all, .search-hit-active').forEach(el => {
+        el.classList.remove('search-hit-all', 'search-hit-active');
       });
+      searchNavWrap.style.display = 'none';
+    }
+
+    function updateSearchCount() {
+      if (searchMatches.length > 0) {
+        searchCountEl.textContent = (searchIndex + 1) + ' / ' + searchMatches.length;
+      }
+    }
+
+    function goToMatch(index) {
+      if (searchMatches.length === 0) return;
+
+      // 循环
+      if (index < 0) index = searchMatches.length - 1;
+      if (index >= searchMatches.length) index = 0;
+
+      searchIndex = index;
+
+      document.querySelectorAll('.search-hit-active').forEach(el => {
+        el.classList.remove('search-hit-active');
+      });
+
+      const item = searchMatches[index];
+      item.el.classList.add('search-hit-active');
+
+      // 确保区域被激活
+      activate(item.sheetKey);
+
+      // 延迟滚动，因为可能涉及重新绘制
+      setTimeout(() => {
+        item.el.scrollIntoView({behavior: 'smooth', block: 'center'});
+        updateSearchCount();
+      }, 150);
+    }
+
+    function doSearch() {
+      const keyword = searchInput.value.trim();
+      if (!keyword) {
+        resetSearch();
+        return;
+      }
+
+      // 如果关键字没变且有结果，回车/点击相当于下一个
+      if (keyword === lastKeyword && searchMatches.length > 0) {
+        goToMatch(searchIndex + 1);
+        return;
+      }
+
+      lastKeyword = keyword;
+
+      // 清理旧高亮
+      document.querySelectorAll('.search-hit-all, .search-hit-active').forEach(el => {
+        el.classList.remove('search-hit-all', 'search-hit-active');
+      });
+      searchMatches = [];
+
+      // 查找所有匹配
+      seatEls.forEach(item => {
+        const nmEl = item.el.querySelector('.nm');
+        if (nmEl && nmEl.textContent.trim().includes(keyword)) {
+          searchMatches.push(item);
+          item.el.classList.add('search-hit-all');
+        }
+      });
+
+      if (searchMatches.length === 0) {
+        alert('暂无，请确认输入正确');
+        searchNavWrap.style.display = 'none';
+        return;
+      }
+
+      searchNavWrap.style.display = 'flex';
+      goToMatch(0);
+    }
+
+    searchBtn.addEventListener('click', doSearch);
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        doSearch();
+      }
+    });
+
+    searchInput.addEventListener('input', () => {
+      if (!searchInput.value.trim()) {
+        resetSearch();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => goToMatch(searchIndex - 1));
+    nextBtn.addEventListener('click', () => goToMatch(searchIndex + 1));
+
+
+    /* ==================== 导出与名单生成 ==================== */
+    function generateAbsenteeList() {
+      const absentees = [];
+      seatEls.forEach(item => {
+        const st = state[item.id];
+        if (st !== 'present') { // 包含未点、请假、停宿
+          const nmEl = item.el.querySelector('.nm');
+          const metaEl = item.el.querySelector('.meta');
+          if (!nmEl || !metaEl) return;
+
+          const name = nmEl.textContent.trim();
+          if (!name) return; // 忽略空名字
+
+          const metaParts = metaEl.textContent.trim().split('·');
+          const cls = metaParts[0].trim() || '未知';
+
+          absentees.push({name, cls});
+        }
+      });
+
+      if (absentees.length === 0) {
+        return "全员已到齐！";
+      }
+
+      // 按班级分组
+      const groups = {};
+      absentees.forEach(a => {
+        if (!groups[a.cls]) groups[a.cls] = [];
+        groups[a.cls].push(a);
+      });
+
+      // 班级排序
+      const clsList = Object.keys(groups);
+      clsList.sort((a, b) => {
+        const numA = parseInt(a.replace(/[^\d]/g, '')) || 99;
+        const numB = parseInt(b.replace(/[^\d]/g, '')) || 99;
+        return numA - numB;
+      });
+
+      let result = '';
+      clsList.forEach(cls => {
+        const students = groups[cls];
+        // 将名字用逗号连接，而不是换行
+        const names = students.map(s => s.name).join('，');
+        result += `【${cls}】${names}\n`;
+      });
+
+      return result.trim();
+    }
+
+    function doExportPng(key) {
+      return new Promise((resolve, reject) => {
+        const panel = document.querySelector('.panel[data-key="' + key + '"]');
+        if (!panel) return reject('面板不存在');
+
+        // 如果面板当前不可见，临时让它可见
+        const isHidden = !panel.classList.contains('active');
+        if (isHidden) {
+          document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+          panel.style.display = 'block';
+        }
+
+        // 开启导出模式
+        document.body.classList.add('exporting');
+
+        requestAnimationFrame(() => {
+          drawFrames(key);
+
+          setTimeout(() => {
+            const scrollEl = panel.querySelector('.sheet-scroll');
+            const originalOverflow = scrollEl.style.overflow;
+            const originalWidth = scrollEl.style.width;
+
+            scrollEl.style.overflow = 'visible';
+            scrollEl.style.width = 'max-content';
+
+            drawFrames(key);
+
+            setTimeout(() => {
+              html2canvas(panel, {
+                scale: 2,
+                backgroundColor: '#f5f6f8',
+                useCORS: true,
+                logging: false
+              }).then(canvas => {
+                document.body.classList.remove('exporting');
+                scrollEl.style.overflow = originalOverflow;
+                scrollEl.style.width = originalWidth;
+                if (isHidden) panel.style.display = '';
+
+                const imgData = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                const title = SHEETS.find(s => s.key === key).title;
+                link.download = '桂花自习_' + title + '.png';
+                link.href = imgData;
+                link.click();
+                resolve();
+              }).catch(err => {
+                document.body.classList.remove('exporting');
+                scrollEl.style.overflow = originalOverflow;
+                scrollEl.style.width = originalWidth;
+                if (isHidden) panel.style.display = '';
+                reject(err);
+              });
+            }, 100);
+          }, 100);
+        });
+      });
+    }
+
+    openExportModalBtn.addEventListener('click', () => {
+      absenteeList.value = generateAbsenteeList();
+      btnCopyAbsentee.textContent = '复制';
+      exportModal.classList.add('active');
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+      exportModal.classList.remove('active');
+    });
+
+    btnCopyAbsentee.addEventListener('click', () => {
+      const text = absenteeList.value;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          btnCopyAbsentee.textContent = '已复制';
+          setTimeout(() => btnCopyAbsentee.textContent = '复制', 2000);
+        }).catch(() => fallbackCopyTextToClipboard(text));
+      } else {
+        fallbackCopyTextToClipboard(text);
+      }
+    });
+
+    function fallbackCopyTextToClipboard(text) {
+      absenteeList.select();
+      absenteeList.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        btnCopyAbsentee.textContent = '已复制';
+        setTimeout(() => btnCopyAbsentee.textContent = '复制', 2000);
+      } catch (err) {
+        alert('复制失败，请手动选择复制');
+      }
+    }
+
+    btnExportCurrent.addEventListener('click', async function () {
+      const activeTab = document.querySelector('.tab.active');
+      const key = activeTab.dataset.key;
+      const oldText = this.textContent;
+      this.textContent = '导出中...';
+      this.disabled = true;
+      btnExportAll.disabled = true;
+      try {
+        await doExportPng(key);
+        exportModal.classList.remove('active');
+      } catch (err) {
+        alert('导出失败，请重试');
+      } finally {
+        this.textContent = oldText;
+        this.disabled = false;
+        btnExportAll.disabled = false;
+      }
+    });
+
+    btnExportAll.addEventListener('click', async function () {
+      const oldText = this.textContent;
+      this.textContent = '准备中...';
+      this.disabled = true;
+      btnExportCurrent.disabled = true;
+
+      const originalKey = document.querySelector('.tab.active').dataset.key;
+      const keys = ['door', 'field', 'floor2'];
+
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        this.textContent = `导出中 (${i + 1}/3)...`;
+        activate(key);
+        await new Promise(r => setTimeout(r, 200));
+        try {
+          await doExportPng(key);
+          await new Promise(r => setTimeout(r, 800)); // 防止下载被浏览器拦截
+        } catch (err) {
+          console.error('导出失败', key, err);
+        }
+      }
+
+      activate(originalKey);
+      this.textContent = oldText;
+      this.disabled = false;
+      btnExportCurrent.disabled = false;
+      exportModal.classList.remove('active');
     });
 
     /* ==================== 窗口尺寸变化 ==================== */
