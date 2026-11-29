@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>住宿生大巴点名表</title>
+<title>点名表</title>
 <style>
   :root{
     --blue:#2563eb;
@@ -62,7 +62,7 @@
   /* ---------- 卡片网格 ---------- */
   .grid{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(265px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
     gap:16px;
   }
 
@@ -81,8 +81,10 @@
     animation:cardIn .45s ease both;
   }
   .card:nth-child(1){animation-delay:.04s;}
-  .card:nth-child(2){animation-delay:.12s;}
-  .card:nth-child(3){animation-delay:.20s;}
+  .card:nth-child(2){animation-delay:.08s;}
+  .card:nth-child(3){animation-delay:.12s;}
+  .card:nth-child(4){animation-delay:.16s;}
+  .card:nth-child(5){animation-delay:.20s;}
 
   @keyframes cardIn{
     from{opacity:0;transform:translateY(12px);}
@@ -190,8 +192,8 @@
 <div class="wrap">
 
   <header class="page-head">
-    <h1>住宿生大巴点名表</h1>
-    <p class="sub">共 3 辆车 ｜ 49 名住宿生</p>
+    <h1>点名表</h1>
+    <p class="sub">共 5 个区域 ｜ 住宿生大巴 与 周日自习</p>
     <div class="date-chip" id="today"></div>
   </header>
 
@@ -257,10 +259,51 @@
       </div>
     </a>
 
+    <!-- 4号巴士 -->
+    <a class="card" href="bus4.html">
+      <div class="card-top">
+        <div class="bus-badge" style="background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 6px 14px rgba(245,158,11,.30);">4</div>
+        <div class="card-title">
+          <h2>4号巴士</h2>
+          <p>2班 · 6班 · 10班 抽调生</p>
+        </div>
+        <span class="arrow">→</span>
+      </div>
+      <div class="card-meta">
+        <span class="pill">共 <b>9</b> 人</span>
+        <span class="pill">3 个班级</span>
+      </div>
+      <div class="card-note" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412;">
+        <span>🚌</span>
+        <span><strong>由 1、2、3 号车转来</strong> 的住宿生</span>
+      </div>
+    </a>
+
+    <!-- 周日自习 -->
+    <a class="card" href="study.html">
+      <div class="card-top">
+        <div class="bus-badge" style="background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 6px 14px rgba(16,185,129,.30);">📖</div>
+        <div class="card-title">
+          <h2>周日自习</h2>
+          <p>一楼 · 二楼座位表点名</p>
+        </div>
+        <span class="arrow">→</span>
+      </div>
+      <div class="card-meta">
+        <span class="pill">一楼靠门口</span>
+        <span class="pill">一楼靠运动场</span>
+        <span class="pill">二楼</span>
+      </div>
+      <div class="card-note" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;">
+        <span>📝</span>
+        <span>支持点名、请假、停宿及导出 PNG</span>
+      </div>
+    </a>
+
   </main>
 
   <footer class="page-foot">
-    点击卡片进入对应车辆点名表<span class="dot">·</span>支持宿舍号查找定位
+    点击卡片进入对应区域<span class="dot">·</span>支持宿舍号查找定位
     <br>
     蓝色底行表示该生需前往其他车辆
   </footer>
